@@ -1,0 +1,10 @@
+sarvamai
+fastapi
+uvicorn
+streamlit
+python-multipart
+python-dotenv
+httpx
+feedparser
+pytest
+requests

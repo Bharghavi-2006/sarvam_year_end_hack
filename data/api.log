@@ -1,0 +1,33 @@
+INFO:     Started server process [9084]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:52786 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52789 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64677 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51610 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57621 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57622 - "POST /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57625 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57627 - "POST /docs/1/confirm HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57628 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57632 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57634 - "POST /notices HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57637 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54055 - "POST /notices/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54056 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51900 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57376 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58908 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58911 - "POST /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59267 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59268 - "POST /docs/2/confirm HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59269 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59271 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59272 - "POST /docs/2/confirm HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59273 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59274 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59277 - "GET /alerts/demo-msme HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59275 - "POST /ask HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59278 - "POST /ask HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59282 - "GET /alerts/demo-msme HTTP/1.1" 200 OK

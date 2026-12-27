@@ -1,0 +1,21 @@
+# MSME compliance alert assistant (Sarvam Year-End Hackathon)
+
+Legal **information**, not legal advice. Data stored locally; page images, audio and excerpts are processed in Sarvam cloud.
+
+Demo rule: pay micro/small suppliers within the agreed period (max 45 days) or 15 days without written agreement.
+
+## Run
+    python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
+    # put SARVAM_API_KEY in .env
+    python smoke.py                         # one call per Sarvam service
+    .venv\Scripts\uvicorn app.api:app       # backend :8000
+    .venv\Scripts\streamlit run app/ui.py   # UI
+    .venv\Scripts\pytest -q                 # offline tests
+
+Pipelines: ingest (Document AI -> mask -> 105B extract -> user confirm -> index), QA (translate -> BM25 search with validity-date filter -> 105B cited answer, quotes verified -> max 2 query rewrites -> Translate back -> Bulbul), alerts (feed -> hash dedupe -> Prism -> 105B draft -> human approve -> new law version -> alerts).
+
+Seed law text in `app/law.py` is a paraphrase; replace with official gazette text before real use.
+
+## Verified (26 Dec 2026, synthetic data only)
+`smoke.py` passes for 105B, Translate, Bulbul, Prism (`/v2/systemone`). `e2e.py`: synthetic Hindi PDF -> Document AI (`doc_ai`) -> extraction -> rule -> cited Hindi answer -> Bulbul -> Saaras round-trip OK.
+Quotes shown to users are cut from stored law text by code, never model-written. Do not upload real documents until Sarvam model-training opt-out and retention are set.

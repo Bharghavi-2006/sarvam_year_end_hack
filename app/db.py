@@ -1,0 +1,23 @@
+"""SQLite store: documents, chunks (FTS5), versioned law provisions, alerts, seen-hashes."""
+import sqlite3, os
+
+PATH = os.getenv("DB_PATH", "data/app.db")
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS docs(id INTEGER PRIMARY KEY, user TEXT, name TEXT, hash TEXT, lang TEXT,
+  status TEXT DEFAULT 'needs_confirm', fields TEXT, text TEXT);
+CREATE VIRTUAL TABLE IF NOT EXISTS chunks USING fts5(body, user UNINDEXED, doc_id UNINDEXED, tokenize='unicode61');
+CREATE TABLE IF NOT EXISTS law(id INTEGER PRIMARY KEY, key TEXT, title TEXT, text TEXT, valid_from TEXT,
+  valid_to TEXT, source TEXT, status TEXT DEFAULT 'approved');
+CREATE VIRTUAL TABLE IF NOT EXISTS law_fts USING fts5(body, law_id UNINDEXED, tokenize='unicode61');
+CREATE TABLE IF NOT EXISTS alerts(id INTEGER PRIMARY KEY, user TEXT, title TEXT, law_quote TEXT, doc_quote TEXT, date TEXT);
+CREATE TABLE IF NOT EXISTS seen(hash TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS profiles(user TEXT PRIMARY KEY, state TEXT, size TEXT, sector TEXT);
+"""
+
+
+def conn() -> sqlite3.Connection:
+    os.makedirs(os.path.dirname(PATH) or ".", exist_ok=True)
+    c = sqlite3.connect(PATH)
+    c.row_factory = sqlite3.Row
+    c.executescript(SCHEMA)
+    return c
