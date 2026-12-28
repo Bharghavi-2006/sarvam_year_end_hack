@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T08:41:15+00:00",
+  "title": "Design System: Clause audit",
+  "extensions": {
+    "colorMeta": {
+      "binding-maroon": {
+        "role": "primary",
+        "displayName": "Binding Maroon",
+        "canonical": "#7a1f2b",
+        "tonalRamp": [
+          "oklch(15% 0.062 17.9)",
+          "oklch(27% 0.093 17.9)",
+          "oklch(38% 0.118 17.9)",
+          "oklch(50% 0.125 17.9)",
+          "oklch(62% 0.125 17.9)",
+          "oklch(74% 0.106 17.9)",
+          "oklch(85% 0.068 17.9)",
+          "oklch(95% 0.031 17.9)"
+        ]
+      },
+      "binding-maroon-deep": {
+        "role": "primary",
+        "displayName": "Deep Binding",
+        "canonical": "#5c1620",
+        "tonalRamp": [
+          "oklch(15% 0.050 17.0)",
+          "oklch(27% 0.076 17.0)",
+          "oklch(38% 0.096 17.0)",
+          "oklch(50% 0.101 17.0)",
+          "oklch(62% 0.101 17.0)",
+          "oklch(74% 0.086 17.0)",
+          "oklch(85% 0.056 17.0)",
+          "oklch(95% 0.025 17.0)"
+        ]
+      },
+      "marigold": {
+        "role": "secondary",
+        "displayName": "Marigold",
+        "canonical": "#f2b705",
+        "tonalRamp": [
+          "oklch(15% 0.083 85.0)",
+          "oklch(27% 0.124 85.0)",
+          "oklch(38% 0.157 85.0)",
+          "oklch(50% 0.166 85.0)",
+          "oklch(62% 0.166 85.0)",
+          "oklch(74% 0.141 85.0)",
+          "oklch(85% 0.091 85.0)",
+          "oklch(95% 0.041 85.0)"
+        ]
+      },
+      "marigold-hover": {
+        "role": "secondary",
+        "displayName": "Marigold Hover",
+        "canonical": "#ffca2b",
+        "tonalRamp": [
+          "oklch(15% 0.084 88.1)",
+          "oklch(27% 0.125 88.1)",
+          "oklch(38% 0.159 88.1)",
+          "oklch(50% 0.167 88.1)",
+          "oklch(62% 0.167 88.1)",
+          "oklch(74% 0.142 88.1)",
+          "oklch(85% 0.092 88.1)",
+          "oklch(95% 0.042 88.1)"
+        ]
+      },
+      "marigold-wash": {
+        "role": "secondary",
+        "displayName": "Marigold Wash",
+        "canonical": "#fdf3d0",
+        "tonalRamp": [
+          "oklch(15% 0.023 93.9)",
+          "oklch(27% 0.035 93.9)",
+          "oklch(38% 0.044 93.9)",
+          "oklch(50% 0.047 93.9)",
+          "oklch(62% 0.047 93.9)",
+          "oklch(74% 0.040 93.9)",
+          "oklch(85% 0.026 93.9)",
+          "oklch(95% 0.012 93.9)"
+        ]
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "Page",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(27% 0.000 89.9)",
+          "oklch(38% 0.000 89.9)",
+          "oklch(50% 0.000 89.9)",
+          "oklch(62% 0.000 89.9)",
+          "oklch(74% 0.000 89.9)",
+          "oklch(85% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#17171a",
+        "tonalRamp": [
+          "oklch(15% 0.003 285.9)",
+          "oklch(27% 0.004 285.9)",
+          "oklch(38% 0.006 285.9)",
+          "oklch(50% 0.006 285.9)",
+          "oklch(62% 0.006 285.9)",
+          "oklch(74% 0.005 285.9)",
+          "oklch(85% 0.003 285.9)",
+          "oklch(95% 0.001 285.9)"
+        ]
+      },
+      "soft-ink": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#55545c",
+        "tonalRamp": [
+          "oklch(15% 0.006 291.6)",
+          "oklch(27% 0.010 291.6)",
+          "oklch(38% 0.012 291.6)",
+          "oklch(50% 0.013 291.6)",
+          "oklch(62% 0.013 291.6)",
+          "oklch(74% 0.011 291.6)",
+          "oklch(85% 0.007 291.6)",
+          "oklch(95% 0.003 291.6)"
+        ]
+      },
+      "rule-line": {
+        "role": "neutral",
+        "displayName": "Rule Line",
+        "canonical": "#d9d6d2",
+        "tonalRamp": [
+          "oklch(15% 0.003 75.4)",
+          "oklch(27% 0.005 75.4)",
+          "oklch(38% 0.006 75.4)",
+          "oklch(50% 0.006 75.4)",
+          "oklch(62% 0.006 75.4)",
+          "oklch(74% 0.005 75.4)",
+          "oklch(85% 0.004 75.4)",
+          "oklch(95% 0.002 75.4)"
+        ]
+      },
+      "field-edge": {
+        "role": "neutral",
+        "displayName": "Field Edge",
+        "canonical": "#8d8991",
+        "tonalRamp": [
+          "oklch(15% 0.006 308.2)",
+          "oklch(27% 0.009 308.2)",
+          "oklch(38% 0.012 308.2)",
+          "oklch(50% 0.013 308.2)",
+          "oklch(62% 0.013 308.2)",
+          "oklch(74% 0.011 308.2)",
+          "oklch(85% 0.007 308.2)",
+          "oklch(95% 0.003 308.2)"
+        ]
+      },
+      "open-edge": {
+        "role": "neutral",
+        "displayName": "Open Edge",
+        "canonical": "#7d7983",
+        "tonalRamp": [
+          "oklch(15% 0.008 304.0)",
+          "oklch(27% 0.012 304.0)",
+          "oklch(38% 0.015 304.0)",
+          "oklch(50% 0.016 304.0)",
+          "oklch(62% 0.016 304.0)",
+          "oklch(74% 0.013 304.0)",
+          "oklch(85% 0.009 304.0)",
+          "oklch(95% 0.004 304.0)"
+        ]
+      },
+      "maroon-tint": {
+        "role": "neutral",
+        "displayName": "Maroon Tint",
+        "canonical": "#f6dfe2",
+        "tonalRamp": [
+          "oklch(15% 0.013 8.6)",
+          "oklch(27% 0.019 8.6)",
+          "oklch(38% 0.024 8.6)",
+          "oklch(50% 0.026 8.6)",
+          "oklch(62% 0.026 8.6)",
+          "oklch(74% 0.022 8.6)",
+          "oklch(85% 0.014 8.6)",
+          "oklch(95% 0.006 8.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Document name in the header."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Clause number and verdict."
+      },
+      "clause": {
+        "displayName": "Clause",
+        "purpose": "Original and translated clause text."
+      },
+      "quote": {
+        "displayName": "Quote",
+        "purpose": "Cited provision."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Column headings, dates, legend, status."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "description": "Default action.",
+      "html": "<button class=\"ds-btn\">Check again</button>",
+      "css": ".ds-btn{font-family:'Noto Serif','Noto Serif Devanagari','Nirmala UI',Georgia,serif;font-size:16px;font-weight:700;cursor:pointer;color:#7a1f2b;background:#fff;border:1.5px solid #7a1f2b;border-radius:4px;padding:8px 12px}.ds-btn:focus-visible{outline:3px solid #7a1f2b;outline-offset:2px}.ds-btn:disabled{opacity:.55;cursor:not-allowed}.ds-btn:hover:not(:disabled),.ds-btn:active{background:#fdf3d0}",
+      "refersTo": "button"
+    },
+    {
+      "name": "Accept Button",
+      "kind": "button",
+      "description": "Accept a finding.",
+      "html": "<button class=\"ds-btn ds-accept\">Accept finding</button>",
+      "css": ".ds-btn{font-family:'Noto Serif','Noto Serif Devanagari','Nirmala UI',Georgia,serif;font-size:16px;font-weight:700;cursor:pointer;color:#7a1f2b;background:#fff;border:1.5px solid #7a1f2b;border-radius:4px;padding:8px 12px}.ds-btn:focus-visible{outline:3px solid #7a1f2b;outline-offset:2px}.ds-btn:disabled{opacity:.55;cursor:not-allowed}.ds-accept{background:#7a1f2b;color:#fff}.ds-accept:hover:not(:disabled),.ds-accept:active{background:#5c1620}",
+      "refersTo": "button-accept"
+    },
+    {
+      "name": "Send Button",
+      "kind": "button",
+      "description": "Send the reviewed report; sits on the maroon header.",
+      "html": "<button class=\"ds-btn ds-send\">Send to client</button>",
+      "css": ".ds-btn{font-family:'Noto Serif','Noto Serif Devanagari','Nirmala UI',Georgia,serif;font-size:16px;font-weight:700;cursor:pointer;color:#7a1f2b;background:#fff;border:1.5px solid #7a1f2b;border-radius:4px;padding:8px 12px}.ds-btn:focus-visible{outline:3px solid #7a1f2b;outline-offset:2px}.ds-btn:disabled{opacity:.55;cursor:not-allowed}.ds-send{background:#f2b705;border-color:#f2b705;color:#17171a}.ds-send:hover:not(:disabled),.ds-send:active{background:#ffca2b}",
+      "refersTo": "button-send"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "description": "Text input, select, textarea.",
+      "html": "<input class=\"ds-field\" value=\"demo-msme\" aria-label=\"Client id\">",
+      "css": ".ds-field{font-family:'Noto Serif','Noto Serif Devanagari','Nirmala UI',Georgia,serif;font-size:16px;color:#17171a;background:#fff;border:1.5px solid #8d8991;border-radius:4px;padding:8px 12px}.ds-field:focus-visible{outline:3px solid #7a1f2b;outline-offset:2px}",
+      "refersTo": "field"
+    },
+    {
+      "name": "Clause Cells",
+      "kind": "custom",
+      "description": "Numbered cells, one line style per verdict.",
+      "html": "<div class=\"ds-cells\"><button class=\"ds-cell ds-conflicts\" aria-label=\"Clause 1: conflicts\">1</button><button class=\"ds-cell ds-penalty\" aria-label=\"Clause 2: penalty risk\">2</button><button class=\"ds-cell ds-ok ds-reviewed\" aria-label=\"Clause 3: consistent, reviewed\">3</button><button class=\"ds-cell ds-review\" aria-label=\"Clause 4: needs review\">4</button><button class=\"ds-cell\" aria-label=\"Clause 5: not covered\">5</button></div>",
+      "css": ".ds-cells{display:flex;gap:6px;padding:4px}.ds-cell{font-family:'Noto Serif','Noto Serif Devanagari','Nirmala UI',Georgia,serif;font-size:16px;font-weight:700;width:44px;height:36px;background:#fff;color:#17171a;border:2px dotted #7d7983;border-radius:4px;cursor:pointer;font-variant-numeric:tabular-nums}.ds-review{border:2px dashed #7a1f2b}.ds-ok{border:2px solid #7a1f2b}.ds-penalty{border:5px double #7a1f2b}.ds-conflicts{border:2px solid #7a1f2b;background:#7a1f2b;color:#fff}.ds-cell:hover{background:#fdf3d0}.ds-conflicts:hover{background:#5c1620}.ds-reviewed{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}.ds-cell:focus-visible,.ds-cell:active{outline:3px solid #7a1f2b;outline-offset:2px}",
+      "refersTo": "clause-cell"
+    },
+    {
+      "name": "Clause Row",
+      "kind": "nav",
+      "description": "Sidebar entry with excerpt and verdict.",
+      "html": "<button class=\"ds-row\"><b>1. Payment shall be made within 90 days</b><span class=\"ds-v\"><i class=\"ds-sw\" aria-hidden=\"true\"></i>Conflicts</span></button>",
+      "css": ".ds-row{font-family:'Noto Serif','Noto Serif Devanagari','Nirmala UI',Georgia,serif;font-size:16px;display:block;width:340px;text-align:left;background:#fff;color:#17171a;border:0;border-bottom:1px solid #d9d6d2;padding:14px 24px 14px 40px;cursor:pointer}.ds-row:hover,.ds-row:active{background:#fdf3d0}.ds-row:focus-visible{outline:3px solid #7a1f2b;outline-offset:2px}.ds-row b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ds-v{display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;color:#7a1f2b}.ds-sw{width:18px;height:14px;border:2px solid #7a1f2b;background:#7a1f2b;border-radius:2px}",
+      "refersTo": "clause-row"
+    },
+    {
+      "name": "Provision Block",
+      "kind": "custom",
+      "description": "Cited law under a clause.",
+      "html": "<div class=\"ds-prov\"><p><b>Law title</b> <span>in force from date</span></p><blockquote><mark>Quoted provision text.</mark></blockquote></div>",
+      "css": ".ds-prov{font-family:'Noto Serif','Noto Serif Devanagari','Nirmala UI',Georgia,serif;color:#17171a;border-top:4px double #7a1f2b;padding-top:18px}.ds-prov span{font-size:.85rem;color:#55545c}.ds-prov blockquote{margin:10px 0;font-size:1.15rem;line-height:1.75;max-width:70ch}.ds-prov mark{background:#f2b705;color:#17171a;padding:2px 3px;box-decoration-break:clone}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Annotated Law Book",
+    "overview": "A solid maroon binding across the top, a white page under it, serif text, and the law printed beneath each clause with the quoted words highlighted in marigold. The screen is for an accountant or CA at a desk who reads clause against law and rules on each finding. It reads as a book with marginal findings, not a table of status badges.\n\nThe system is flat and typographic. Structure comes from rules and borders: a hairline between regions, a double maroon rule above the cited provision, and a distinct line style for each verdict. One serif family carries everything, with Devanagari alongside Latin.",
+    "keyCharacteristics": [
+      "Maroon header as the binding; white reading page.",
+      "Marigold as the highlighter on quoted law and on the send action.",
+      "Verdicts told by word and line style, not colour alone.",
+      "Original and English set side by side.",
+      "No shadows, no motion."
+    ],
+    "rules": [
+      {
+        "name": "The Highlighter Rule",
+        "body": "Marigold marks what to look at: the quoted law and the one action that sends work out.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word And Line Rule",
+        "body": "A verdict always has its word, and its swatch or cell has its own line style. Colour alone never carries it.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do pair every verdict with its word and its line style.",
+      "Do show the law quote with its title and in-force date directly under the clause.",
+      "Do set the original in its own language (with a matching `lang` attribute) beside the English.",
+      "Do use the marigold focus ring on anything placed on the maroon header."
+    ],
+    "donts": [
+      "Don't present verdicts as colour-only status badges in a table.",
+      "Don't show \"not covered\" as if it were consistent or legal.",
+      "Don't add drop shadows; separate with rules and tint."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "d1aba701bb28b2baca5fd2c4b677b580743e22c45274f243fe73cdf6d3bf6eec"
+  }
+}

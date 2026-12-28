@@ -8,3 +8,7 @@ httpx
 feedparser
 pytest
 requests
+chromadb
+sentence-transformers
+playwright
+pypdf

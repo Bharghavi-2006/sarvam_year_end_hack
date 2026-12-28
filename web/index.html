@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NyaAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<aside id="side">
+  <p class="brand">NyaAI</p>
+  <button type="button" id="new">+ New document</button>
+  <p class="label">Checked documents</p>
+  <ul id="docs"></ul>
+  <label class="client">Client id <input id="user" value="demo-msme" autocomplete="off"></label>
+</aside>
+
+<main>
+  <header>
+    <button type="button" id="menu" aria-controls="side" aria-expanded="false">Menu</button>
+    <div class="heading"><h1 id="title"></h1><p id="subtitle"></p></div>
+    <span id="sendwhy"></span>
+    <button type="button" id="send" class="primary" hidden disabled>Send to client</button>
+  </header>
+
+  <div id="scroll">
+    <div id="thread">
+      <section id="hello">
+        <h2>Which document should we check?</h2>
+        <p>Attach an agreement or invoice. Each clause is compared with the loaded government law. You can also just ask about a rule.</p>
+      </section>
+
+      <section id="confirm" class="turn" hidden>
+        <h2>Confirm what I read</h2>
+        <p>Correct anything that is wrong. Handwriting accuracy is unknown, so check every value.</p>
+        <form id="fields">
+          <label>Buyer <input name="buyer"></label>
+          <label>Supplier <input name="supplier"></label>
+          <label>Invoice amount (₹) <input name="invoice_amount" type="number" step="any" min="0"></label>
+          <label>Acceptance date <input name="acceptance_date" type="date"></label>
+          <label>Agreed payment days <input name="agreed_days" type="number" step="1" min="0"></label>
+          <label>Paid date <input name="paid_date" type="date"></label>
+          <label>Supplier Udyam class <select name="supplier_udyam_class"><option value="">Not stated</option><option>micro</option><option>small</option><option>medium</option></select></label>
+          <label>Supplier is a trader <select name="supplier_is_trader"><option value="">Not stated</option><option value="true">Yes</option><option value="false">No</option></select></label>
+          <button class="primary">Confirm and compare with law</button>
+          <p id="confirmstatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section id="audit" class="turn" hidden>
+        <p id="message" role="status" aria-live="polite"></p>
+        <progress id="progress" aria-label="Clauses checked" hidden></progress>
+        <button type="button" id="action" hidden></button>
+        <p id="payment" hidden></p>
+        <ol id="clauses" aria-label="Clauses"></ol>
+      </section>
+
+      <div id="answers" role="log" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <form id="composer">
+    <div id="box">
+      <p id="attached" hidden><span id="filename"></span> <button type="button" id="unattach">Remove</button></p>
+      <textarea id="question" rows="1" aria-label="Your question" placeholder="Ask about a government rule, or attach a document"></textarea>
+      <div class="tools">
+        <label class="attach">+ Attach<input type="file" id="file" accept=".pdf,.zip"></label>
+        <label id="langwrap" hidden>Document language <select id="lang"></select></label>
+        <label>Question language <select id="qlang"></select></label>
+        <label id="scopewrap" hidden>Ask about <select id="scope"><option value="doc">This document</option><option value="law">Government rules</option></select></label>
+        <span class="space"></span>
+        <button type="button" id="mic" aria-label="Speak your question" title="Speak your question"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button id="go" class="primary">Send</button>
+      </div>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="fine">Legal information, not legal advice. Legal answers come only from the loaded law and your document.</p>
+  </form>
+</main>
+<section id="report" aria-label="Client report"></section>
+</body>
+</html>

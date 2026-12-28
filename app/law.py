@@ -50,15 +50,20 @@ def seed():
             add_version(k, t, x, vf, source="seed-paraphrase", c=c)
 
 
-def search(query: str, user: str, as_of: str | None = None, k=5) -> list[dict]:
-    """Hits tagged src=law|doc. Law filtered by validity date, docs by user."""
+def search(query: str, user: str, as_of: str | None = None, k=5, doc_id: int | None = None) -> list[dict]:
+    """Hits tagged src=law|doc. Law filtered by validity date, docs by user.
+    doc_id: None = keyword search over all the user's documents, 0 = law only, N = all clauses of document N."""
     c, as_of, q = conn(), as_of or date.today().isoformat(), tokens(query)
     out = []
     for r in c.execute("""SELECT l.id,l.title,l.text FROM law_fts f JOIN law l ON l.id=f.law_id
         WHERE law_fts MATCH ? AND l.status='approved' AND l.valid_from<=? AND (l.valid_to IS NULL OR l.valid_to>?)
         ORDER BY bm25(law_fts) LIMIT ?""", (q, as_of, as_of, k)):
         out.append({"id": f"law:{r['id']}", "title": r["title"], "text": r["text"]})
-    for r in c.execute("""SELECT doc_id,body FROM chunks WHERE chunks MATCH ? AND user=?
-        ORDER BY bm25(chunks) LIMIT ?""", (q, user, k)):
-        out.append({"id": f"doc:{r['doc_id']}", "title": "your document", "text": r["body"]})
+    if doc_id is None:
+        rows = c.execute("""SELECT rowid,doc_id,body FROM chunks WHERE chunks MATCH ? AND user=?
+            ORDER BY bm25(chunks) LIMIT ?""", (q, user, k))
+    else:  # shortcut: whole document as context, capped at 40 clauses; retrieve within it for long contracts
+        rows = c.execute("SELECT rowid,doc_id,body FROM chunks WHERE user=? AND doc_id=? LIMIT 40", (user, doc_id))
+    for r in rows:
+        out.append({"id": f"doc:{r['doc_id']}:{r['rowid']}", "title": "your document", "text": r["body"]})
     return out  # shortcut: BM25 only; add BGE-M3 dense + reranker when model downloads are feasible

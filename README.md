@@ -1,4 +1,4 @@
-# MSME compliance alert assistant (Sarvam Year-End Hackathon)
+# NyaAI (Sarvam Year-End Hackathon)
 
 Legal **information**, not legal advice. Data stored locally; page images, audio and excerpts are processed in Sarvam cloud.
 
@@ -10,7 +10,8 @@ Demo rule: pay micro/small suppliers within the agreed period (max 45 days) or 1
     python smoke.py                         # one call per Sarvam service
     .venv\Scripts\uvicorn app.api:app       # backend :8000
     .venv\Scripts\streamlit run app/ui.py   # UI
-    .venv\Scripts\pytest -q                 # offline tests
+    .venv\Scripts\python -m pytest -q       # offline tests
+    .venv\Scripts\python -m app.ingest_law --valid-from YYYY-MM-DD   # PDFs in data/notices -> SQLite + Chroma
 
 Pipelines: ingest (Document AI -> mask -> 105B extract -> user confirm -> index), QA (translate -> BM25 search with validity-date filter -> 105B cited answer, quotes verified -> max 2 query rewrites -> Translate back -> Bulbul), alerts (feed -> hash dedupe -> Prism -> 105B draft -> human approve -> new law version -> alerts).
 

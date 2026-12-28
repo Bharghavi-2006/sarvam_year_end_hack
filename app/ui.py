@@ -2,15 +2,15 @@ import base64, json, requests
 import streamlit as st
 
 API = "http://127.0.0.1:8000"
-st.set_page_config(page_title="MSME compliance alerts")
-st.title("Compliance alert assistant")
+st.set_page_config(page_title="NyaAI")
+st.title("NyaAI")
 st.caption("Legal information, not legal advice. Consult an advocate or CA for decisions. "
            "Stored locally, processed in Sarvam cloud.")
 user = st.sidebar.text_input("Business id", "demo-msme")
 t1, t2, t3 = st.tabs(["Upload & check", "Ask (text / voice)", "Alerts"])
 
 with t1:
-    lang = st.selectbox("Document language", ["hi-IN", "en-IN"])
+    lang = st.selectbox("Document language", ["hi-IN", "en-IN", "bn-IN", "gu-IN", "kn-IN", "ml-IN", "mr-IN", "od-IN", "pa-IN", "ta-IN", "te-IN"])
     f = st.file_uploader("PDF (or ZIP of page images)", type=["pdf", "zip"])
     if f and st.button("Read document"):
         r = requests.post(f"{API}/docs", data={"user": user, "lang": lang}, files={"file": (f.name, f.getvalue())})
