@@ -87,10 +87,27 @@ def test_small_talk_skips_law_and_topics_are_told_apart(monkeypatch):
     from app import pipelines as p
     reply = {}
     monkeypatch.setattr(p.sv, "chat", lambda *a, **k: reply["v"])
-    for reply["v"], want in (("LAW", "law"), ("**LAW**", "law"), ("", "law"), ("MSME.", "msme")):
+    for reply["v"], want in (("LAW", "law"), ("**LAW**", "law"), ("", "law"),
+                             ("MSME.", "msme"), ("ABOUT", "about")):
         assert p._route("x") == (want, None)
     reply["v"] = "Hello! Lawfully here to help."
     assert p._route("hi") == ("chat", reply["v"])
+
+
+def test_about_questions_use_product_facts_without_law_search(monkeypatch):
+    from app import pipelines as p
+    prompts = []
+    monkeypatch.setattr(p.sv, "translate", lambda text, *_: text)
+    monkeypatch.setattr(p, "_route", lambda _: ("about", None))
+    monkeypatch.setattr(p.sv, "chat", lambda system, user, **_: prompts.append((system, user)) or
+                        "NyaAI compares document clauses with loaded law and shows source quotes.")
+    monkeypatch.setattr(p, "legal_hits", lambda *a, **k: (_ for _ in ()).throw(AssertionError("law search called")))
+
+    result = p.ask("alice", "How do you work?")
+
+    assert result["answer_en"].startswith("NyaAI compares")
+    assert result["quotes"] == [] and result["checked"] is False
+    assert prompts[0][0] == p.ABOUT_SYS and "does not mean a clause is lawful" in prompts[0][1]
 
 
 def test_document_clauses_and_kind():
