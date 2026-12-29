@@ -34,6 +34,23 @@ def ingest(user: str, name: str, data: bytes, lang="hi-IN") -> int:
     return i
 
 
+def delete(doc_id: int):
+    """The document and everything made from it. SQLite reuses ids, so nothing keyed on this one may stay."""
+    c = conn()
+    d = c.execute("SELECT name,hash FROM docs WHERE id=?", (doc_id,)).fetchone()
+    vectors.collection("user_clauses").delete(where={"doc_id": doc_id})
+    for table in ("chunks", "findings", "audits", "picks", "messages"):
+        c.execute(f"DELETE FROM {table} WHERE doc_id=?", (doc_id,))
+    c.execute("DELETE FROM alerts WHERE doc_quote=?", (f"doc #{doc_id}",))
+    c.execute("DELETE FROM docs WHERE id=?", (doc_id,))
+    c.commit()
+    # the same file uploaded twice is stored once: remove it with its last document
+    if d["hash"] and not c.execute("SELECT 1 FROM docs WHERE hash=?", (d["hash"],)).fetchone():
+        path = os.path.join(UPLOADS, d["hash"][:16] + os.path.splitext(d["name"])[1])
+        if os.path.exists(path):
+            os.remove(path)
+
+
 def confirm(doc_id: int, fields: dict):
     """After user edits highlighted values: save, then index chunks."""
     c = conn()

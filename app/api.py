@@ -15,6 +15,14 @@ app = FastAPI(title="NyaAI")
 law.seed()
 app.include_router(auth.router)
 
+
+@app.middleware("http")
+async def revalidate_pages(request, call_next):
+    r = await call_next(request)
+    if request.url.path.startswith("/review"):
+        r.headers["Cache-Control"] = "no-cache"
+    return r
+
 @app.exception_handler(ApiError)
 def sarvam_failed(request, e: ApiError):
     return JSONResponse({"detail": f"The Sarvam service returned an error ({e.status_code})."}, 502)
@@ -77,6 +85,14 @@ def upload(user: str = Depends(current_user), lang: str = Form("auto"), file: Up
     fields = json.loads(conn().execute("SELECT fields FROM docs WHERE id=?", (i,)).fetchone()["fields"])
     p.confirm(i, fields)  # no confirmation step: what was read is used as is
     return {"doc_id": i, "fields": fields}
+
+
+@app.delete("/docs/{doc_id}")
+def delete_doc(doc_id: int = Depends(owned)):
+    if doc_id in audit.RUNNING:  # the running check would write its findings back
+        raise HTTPException(409, "This document is still being checked. Delete it when the check finishes.")
+    p.delete(doc_id)
+    return {"ok": True}
 
 
 @app.post("/docs/{doc_id}/confirm")
@@ -153,7 +169,7 @@ def _state(doc_id: int) -> dict:
 
 @app.get("/documents")  # /docs is FastAPI's Swagger page
 def docs(user: str = Depends(current_user)):
-    return [dict(r) for r in conn().execute(
+    return [{**dict(r), **audit.summary(r["id"])} for r in conn().execute(
         "SELECT id,name,lang FROM docs WHERE user=? AND status='confirmed' ORDER BY id DESC", (user,))]
 
 

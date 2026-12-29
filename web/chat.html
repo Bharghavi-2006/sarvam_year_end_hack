@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NyaAI chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=3">
+<script src="common.js?v=2" defer></script>
+<script src="chat.js?v=2" defer></script>
+</head>
+<body>
+<aside id="side">
+  <p class="brand">NyaAI</p>
+  <button type="button" id="newchat">+ New chat</button>
+  <a id="todocs" href="index.html">Documents</a>
+  <p class="label">Chats</p>
+  <ul id="chats"></ul>
+  <div class="account"><span id="who"></span><button type="button" id="logout">Log out</button></div>
+</aside>
+
+<main>
+  <header>
+    <button type="button" id="menu" aria-controls="side" aria-expanded="false">Menu</button>
+    <div class="heading"><h1>Ask about the law</h1></div>
+  </header>
+
+  <div id="scroll">
+    <div id="thread">
+      <section id="hello">
+        <h2>What would you like to know?</h2>
+        <p>Ask about any rule or law, by typing or by voice. To check a file, go to Documents.</p>
+      </section>
+
+      <div id="answers" role="log" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <form id="composer">
+    <button type="button" id="orb" aria-label="Voice conversation" hidden></button>
+    <div id="box">
+      <div class="bar">
+        <textarea id="question" rows="1" aria-label="Your question" placeholder="Ask NyaAI"></textarea>
+        <button type="button" id="mic" class="round" aria-label="Speak your question" title="Speak your question"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button type="button" id="talk" class="round primary" aria-label="Start voice conversation" title="Start voice conversation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></button>
+        <button type="submit" id="go" class="round primary" aria-label="Send" title="Send" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+        <button type="button" id="mute" class="round" aria-label="Mute microphone" title="Mute microphone" hidden aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path d="M4 4l16 16"/></svg></button>
+        <button type="button" id="end" class="round primary" aria-label="End voice conversation" title="End voice conversation" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+    <div class="tools">
+      <label>Question language <select id="qlang"></select></label>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="fine">Legal information, not legal advice. Legal answers come only from the loaded law.</p>
+  </form>
+</main>
+</body>
+</html>

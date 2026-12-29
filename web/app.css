@@ -16,7 +16,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 #side{background:var(--side);border-right:1px solid var(--rule);padding:16px 12px;display:flex;flex-direction:column;gap:10px;min-height:0}
 .brand{font-size:1.25rem;padding:0 8px}
-#new,#newchat{text-align:left;color:var(--accent);font-weight:600;background:transparent;border-color:transparent}
+#newchat,#todocs{text-decoration:none;padding:6px 10px;text-align:left;color:var(--accent);font-weight:600;background:transparent;border-color:transparent}
 .label,.meta,.fine,#subtitle,#sendwhy,.ruled,.saved{font-size:.8rem;color:var(--soft)}
 #side .label{padding:8px 8px 0}
 #docs,#chats{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px}
@@ -136,3 +136,5 @@ button.loading::after{content:"";position:absolute;inset:0;margin:auto;width:16p
   #report p{white-space:pre-line;margin:6px 0}
   mark{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+#todocs{display:block;text-align:center;text-decoration:none;font-weight:600;color:#fff;background:var(--clay);border:1px solid var(--clay);border-radius:8px;padding:8px 10px}
+#todocs:hover{background:var(--clay-deep)}

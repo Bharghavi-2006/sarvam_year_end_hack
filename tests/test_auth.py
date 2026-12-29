@@ -26,6 +26,14 @@ def test_login_history_and_isolation(tmp_path, monkeypatch):
     assert bob.post("/ask", json={"question": "x", "lang": "en-IN", "doc_id": doc}).status_code == 404
     assert bob.post("/notices/approve", json={}).status_code == 403
 
+    c.execute("INSERT INTO findings(doc_id,n) VALUES(?,1)", (doc,))
+    c.commit()
+    monkeypatch.setattr(api.p.vectors, "collection", lambda n: type("Col", (), {"delete": lambda self, **k: None})())
+    assert bob.delete(f"/docs/{doc}").status_code == 404
+    assert alice.delete(f"/docs/{doc}").json() == {"ok": True}
+    assert alice.get("/documents").json() == []
+    assert not c.execute("SELECT 1 FROM findings WHERE doc_id=?", (doc,)).fetchone()
+
     alice.post("/logout")
     assert alice.get("/chats").status_code == 401
     for _ in range(5):

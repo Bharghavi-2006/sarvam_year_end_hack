@@ -3,82 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NyaAI</title>
+<title>NyaAI documents</title>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="docs.css?v=4">
+<script src="common.js?v=2" defer></script>
+<script src="docs.js?v=2" defer></script>
 </head>
 <body>
 <aside id="side">
   <p class="brand">NyaAI</p>
-  <button type="button" id="newchat">+ New chat</button>
-  <button type="button" id="new">+ New document</button>
-  <p class="label">Chats</p>
-  <ul id="chats"></ul>
-  <p class="label">Checked documents</p>
+  <label class="upload">+ Upload document<input type="file" id="file" accept=".pdf,.zip" multiple></label>
+  <label class="small">Document language <select id="lang"></select></label>
+  <p id="upstatus" class="small" role="status" aria-live="polite"></p>
+  <p class="small">Your documents</p>
   <ul id="docs"></ul>
+  <a href="chat.html">General chat about rules</a>
   <div class="account"><span id="who"></span><button type="button" id="logout">Log out</button></div>
 </aside>
 
 <main>
-  <header>
-    <button type="button" id="menu" aria-controls="side" aria-expanded="false">Menu</button>
-    <div class="heading"><h1 id="title"></h1><p id="subtitle"></p></div>
-    <span id="sendwhy"></span>
-    <button type="button" id="send" class="primary" hidden disabled>Send to client</button>
-  </header>
+  <section id="empty" hidden>
+    <h1>Upload a document to check it</h1>
+    <p>Offer letters, agreements or invoices. Each clause is compared with the law, and you see what follows it, what breaks it and what could.</p>
+    <label class="upload">Choose files or drop them here (PDF or ZIP)<input type="file" id="file2" accept=".pdf,.zip" multiple></label>
+  </section>
 
-  <div id="scroll">
-    <div id="thread">
-      <section id="hello">
-        <h2>Which document should we check?</h2>
-        <p>Attach an agreement or invoice. Each clause is compared with the loaded government law. You can also just ask about a rule.</p>
-      </section>
-
-      <section id="audit" class="turn" hidden>
-        <p id="message" role="status" aria-live="polite"></p>
-        <progress id="progress" aria-label="Clauses checked" hidden></progress>
-        <button type="button" id="action" hidden></button>
-        <p id="payment" hidden></p>
-        <ol id="clauses" aria-label="Clauses"></ol>
-      </section>
-
-      <div id="answers" role="log" aria-live="polite"></div>
+  <div id="doc" hidden>
+    <header>
+      <div><h1 id="title"></h1><p id="subtitle"></p></div>
+      <span id="sendwhy"></span>
+      <button type="button" id="send" disabled>Send to client</button>
+    </header>
+    <nav aria-label="Clauses by number and verdict"><div id="cells"></div><div id="legend"></div></nav>
+    <div id="notice"><span id="message" role="status" aria-live="polite"></span> <button type="button" id="action" hidden></button>
+      <progress id="progress" aria-label="Clauses checked" hidden></progress><p id="payment"></p></div>
+    <div id="split">
+      <ol id="clauses" aria-label="Clauses"></ol>
+      <article id="detail"></article>
     </div>
   </div>
-
-  <form id="composer">
-    <button type="button" id="orb" aria-label="Voice conversation" hidden></button>
-    <div id="box">
-      <p id="attached" hidden><span id="filename"></span> <button type="button" id="unattach">Remove</button></p>
-      <div class="bar">
-        <label class="attach" title="Attach a document"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input type="file" id="file" accept=".pdf,.zip" aria-label="Attach a document"></label>
-        <textarea id="question" rows="1" aria-label="Your question" placeholder="Ask NyaAI"></textarea>
-        <button type="button" id="mic" class="round" aria-label="Speak your question" title="Speak your question"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-        <button type="button" id="talk" class="round primary" aria-label="Start voice conversation" title="Start voice conversation"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></button>
-        <button type="submit" id="go" class="round primary" aria-label="Send" title="Send" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
-        <button type="button" id="mute" class="round" aria-label="Mute microphone" title="Mute microphone" hidden aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path d="M4 4l16 16"/></svg></button>
-        <button type="button" id="end" class="round primary" aria-label="End voice conversation" title="End voice conversation" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      </div>
-    </div>
-    <div class="tools">
-      <label id="langwrap" hidden>Document language <select id="lang"></select></label>
-      <label>Question language <select id="qlang"></select></label>
-      <label id="scopewrap" hidden>Ask about <select id="scope"><option value="doc">This document</option><option value="law">Government rules</option></select></label>
-    </div>
-    <p id="status" role="status" aria-live="polite"></p>
-    <p class="fine">Legal information, not legal advice. Legal answers come only from the loaded law and your document.</p>
-  </form>
 </main>
-<section id="auth" aria-labelledby="authtitle" hidden>
-  <form id="authform">
-    <h2 id="authtitle">Log in to NyaAI</h2>
-    <label>Username <input id="username" autocomplete="username" required></label>
-    <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
-    <p id="autherror" role="alert"></p>
-    <button id="authgo" class="primary">Log in</button>
-    <button type="button" id="authswitch">Create account</button>
+
+<button type="button" id="askopen" aria-controls="widget" aria-expanded="false" hidden>Ask about this document</button>
+<section id="widget" aria-label="Chat about this document" hidden>
+  <div class="whead"><b>About this document</b><button type="button" id="askclose">Close</button></div>
+  <div id="answers" role="log" aria-live="polite"></div>
+  <form id="askform">
+    <textarea id="question" rows="2" aria-label="Your question" placeholder="Ask about this document"></textarea>
+    <button id="go">Send</button>
   </form>
+  <p id="status" class="meta" role="status" aria-live="polite"></p>
+  <p class="meta">Legal information, not legal advice.</p>
 </section>
 <section id="report" aria-label="Client report"></section>
 </body>

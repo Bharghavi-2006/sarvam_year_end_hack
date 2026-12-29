@@ -26,15 +26,14 @@ typography:
 Replaces the earlier maroon "annotated law book". The user asked for a layout like claude.ai.
 
 ## Layout
-- Login / create account screen first. Left sidebar: new chat, new document, chats, checked documents, account. Behind "Menu" below 760px.
-- Dark only. The printed client report stays light.
-- One centred column (760px): greeting, confirm card, clause cards, questions and answers.
-- Composer pinned at the bottom: a pill with attach, question, mic (dictation, answered in text) and voice
-  conversation. Send replaces voice once something is typed or attached. Languages and scope sit below.
-- Voice conversation: orb above the pill, "Type" field, mute and close. Only this mode answers aloud.
+Two pages. Login / create account first on both.
+- `index.html`, Documents: annotated-law-book layout in the same dark colours and fonts as chat. Left: upload and
+  files with status. Then numbered clause cells with a filtering legend, clause list, clause detail. Small chat
+  widget about the open document, bottom right. With no document: only the upload prompt.
+- `chat.html`, general chat about rules: the dark claude.ai-like layout (colours above), text and voice, no documents.
 
 ## Rules
-- Clay marks the one main action. Serif is for headings, answers and law quotes; sans for controls.
+- In chat, clay marks the one main action. Serif is for headings, answers and law quotes; sans for controls.
 - Every verdict has its word and its swatch line style, never colour alone.
 - Law quotes are verbatim, highlighted, with title and in-force date.
 - "Not covered" is never shown as legal or consistent.
