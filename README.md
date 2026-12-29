@@ -104,7 +104,7 @@ The repository also contains `e2e.py` for a synthetic document pipeline run and 
 | `web/` | Browser-based clause review and printable report |
 | `demo/` | Synthetic demo agreement and notice |
 
-## Product changes I would prioritize
+## Product changes we would prioritize
 
 1. Add the missing extraction confirmation step before checks and reports; make uncertain values visible and editable.
 2. Protect client data: encrypt originals, add retention and deletion controls, and document Sarvam data handling for deployment.
