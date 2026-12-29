@@ -117,11 +117,14 @@ def load(path: Path, number: int) -> int:
 if __name__ == "__main__":
     law.seed()
     total = 0
-    for path in sorted(Path(sys.argv[1]).glob("India Law *.pdf")):
-        number = int(path.name.split()[2])
+    for path in sorted(Path(sys.argv[1]).glob("*.pdf")):
+        m = re.match(r"India Law (\d+) ", path.name)
+        number = int(m[1]) if m else None
         if number in ACTS:
             total += load(path, number)
         elif number in (1, 2):
             total += ingest_bns.load(path)
+        else:
+            print(f"SKIPPED (not listed in app/ingest_acts.py): {path.name}", flush=True)
     print(total, "rows added")
     print(vectors.sync_law(), "new rows embedded")
