@@ -1,0 +1,9 @@
+{$DOMAIN} {
+	# Anyone can register and spend Sarvam credits. To put a password on the whole site,
+	# uncomment and paste the output of: docker compose run --rm caddy caddy hash-password
+	# basic_auth {
+	# 	demo PASTE_HASH_HERE
+	# }
+	redir / /review/
+	reverse_proxy app:8000
+}

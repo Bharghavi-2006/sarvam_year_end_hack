@@ -116,3 +116,26 @@ The repository also contains `e2e.py` for a synthetic document pipeline run and 
 ## Demo materials
 
 `demo/hindi_purchase_agreement.pdf` and `demo/notice.txt` are synthetic demo inputs. The project has no real client documents, customer testimonials, or measured accuracy figures; do not present synthetic results as production evidence.
+
+## Verified (26 Dec 2026, synthetic data only)
+`smoke.py` passes for 105B, Translate, Bulbul, Prism (`/v2/systemone`). `e2e.py`: synthetic Hindi PDF -> Document AI (`doc_ai`) -> extraction -> rule -> cited Hindi answer -> Bulbul -> Saaras round-trip OK.
+Quotes shown to users are cut from stored law text by code, never model-written. Do not upload real documents until Sarvam model-training opt-out and retention are set.
+
+## Deploy (EC2)
+Instance: Ubuntu 24.04, t3.medium, 30 GB disk. Ports 80 and 443 open, port 22 from your IP only. Point a domain at its IP.
+
+1. Put the law PDFs in `laws/`, named `India Law NN <Act> <year>.pdf`. Only numbers 0-29 listed in `app/ingest_acts.py` (and 1, 2 for BNS, BNSS) are loaded; others are reported as SKIPPED. To add an Act, add its line with the in-force date to `ACTS`.
+2. From your PC:
+
+       scp -i key.pem -r laws .env ubuntu@SERVER_IP:~
+
+3. On the server:
+
+       git clone REPO_URL nyaai && cd nyaai
+       mv ~/laws ~/.env . && chmod 600 .env
+       nano .env        # add DOMAIN=your.domain.com and ADMIN_USERS=yourname
+       bash deploy.sh
+
+Anyone can register and spend Sarvam credits: before sharing the link, enable `basic_auth` in `Caddyfile`, then run `sudo docker compose restart caddy`.
+
+Update code: `git pull && bash deploy.sh`. Logs: `sudo docker compose logs -f app`. Back up `data/`.

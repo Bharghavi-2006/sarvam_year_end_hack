@@ -1,0 +1,6 @@
+# allow-list: keeps .env and data/ out of the image
+*
+!requirements.txt
+!app
+!web
+**/__pycache__
