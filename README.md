@@ -7,6 +7,7 @@ Demo rule: pay micro/small suppliers within the agreed period (max 45 days) or 1
 ## Run
     python -m venv .venv && .venv\Scripts\pip install -r requirements.txt
     # put SARVAM_API_KEY in .env
+    # to publish notices, also set ADMIN_USERS=yourname in the environment before starting the backend
     python smoke.py                         # one call per Sarvam service
     .venv\Scripts\uvicorn app.api:app       # backend :8000
     .venv\Scripts\streamlit run app/ui.py   # UI
@@ -14,6 +15,10 @@ Demo rule: pay micro/small suppliers within the agreed period (max 45 days) or 1
     .venv\Scripts\python -m app.ingest_law --valid-from YYYY-MM-DD   # PDFs in data/notices -> SQLite + Chroma
 
 Pipelines: ingest (Document AI -> mask -> 105B extract -> user confirm -> index), QA (translate -> BM25 search with validity-date filter -> 105B cited answer, quotes verified -> max 2 query rewrites -> Translate back -> Bulbul), alerts (feed -> hash dedupe -> Prism -> 105B draft -> human approve -> new law version -> alerts).
+
+Bharatiya Nyaya Sanhita (penal code) and Bharatiya Nagarik Suraksha Sanhita (criminal procedure, without its Schedules): `python -m app.ingest_bns path/to/act.pdf`, once per India Code PDF.
+
+All other Acts: put PDFs named `India Law NN <Act> <year>.pdf` in one folder and run `python -m app.ingest_acts path/to/folder`. In-force dates are typed into `app/ingest_acts.py` and not verified.
 
 Seed law text in `app/law.py` is a paraphrase; replace with official gazette text before real use.
 

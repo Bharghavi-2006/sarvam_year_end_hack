@@ -83,11 +83,35 @@ def test_every_language_is_spoken_or_says_why(monkeypatch):
         assert audio and bool(note) == (lang not in sv.BULBUL)
 
 
-def test_small_talk_skips_law_and_doubt_does_not(monkeypatch):
+def test_small_talk_skips_law_and_topics_are_told_apart(monkeypatch):
     from app import pipelines as p
     reply = {}
     monkeypatch.setattr(p.sv, "chat", lambda *a, **k: reply["v"])
-    for reply["v"] in ("LAW", "LAW.", "**LAW**", ""):
-        assert p._chitchat("x") is None
+    for reply["v"], want in (("LAW", "law"), ("**LAW**", "law"), ("", "law"), ("MSME.", "msme")):
+        assert p._route("x") == (want, None)
     reply["v"] = "Hello! Lawfully here to help."
-    assert p._chitchat("hi") == reply["v"]
+    assert p._route("hi") == ("chat", reply["v"])
+
+
+def test_document_clauses_and_kind():
+    from app import pipelines as p, vectors
+    text = "Intro line\n\n5. Probation\n\nSix months, which may be\nextended once.\n\n6. Hours\nEleven hours a day."
+    assert vectors.doc_clauses(text) == ["Intro line", "5. Probation\nSix months, which may be\nextended once.", "6. Hours\nEleven hours a day."]
+    assert p.kind({"doc_type": "employment"}) == "employment" and p.kind({"agreed_days": 60}) == "msme_payment"
+    assert p.kind({"buyer": None}) == "other"
+
+
+def test_keyword_query_drops_filler_words():
+    from app import law
+    assert law.tokens("so what can I do if a person insults me") == '"person" OR "insults"'
+    assert law.tokens("what is it") == '""'
+
+
+def test_fusion_and_relevance_filter(monkeypatch):
+    from app import pipelines as p
+    a, b, c = ({"id": i, "title": i, "text": i} for i in ("a", "b", "c"))
+    assert [h["id"] for h in p._fuse([[a, b], [b, c]])] == ["b", "a", "c"]  # found by both ranks first
+    monkeypatch.setattr(p.sv, "chat_json", lambda *x, **k: {"ids": ["b"]})
+    assert p._relevant("q", [a, b]) == [b]
+    monkeypatch.setattr(p.sv, "chat_json", lambda *x, **k: {})  # broken grader: keep everything
+    assert p._relevant("q", [a, b]) == [a, b]

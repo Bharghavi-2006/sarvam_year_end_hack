@@ -16,14 +16,21 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 #side{background:var(--side);border-right:1px solid var(--rule);padding:16px 12px;display:flex;flex-direction:column;gap:10px;min-height:0}
 .brand{font-size:1.25rem;padding:0 8px}
-#new{text-align:left;color:var(--accent);font-weight:600;background:transparent;border-color:transparent}
-.label,.meta,.client,.fine,#subtitle,#sendwhy,.ruled,.saved{font-size:.8rem;color:var(--soft)}
+#new,#newchat{text-align:left;color:var(--accent);font-weight:600;background:transparent;border-color:transparent}
+.label,.meta,.fine,#subtitle,#sendwhy,.ruled,.saved{font-size:.8rem;color:var(--soft)}
 #side .label{padding:8px 8px 0}
-#docs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px}
-#docs button{width:100%;text-align:left;border:0;background:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#docs button:hover,#docs button[aria-current]{background:#3a3935}
+#docs,#chats{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px}
+#docs button,#chats button{width:100%;text-align:left;border:0;background:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#docs button:hover,#docs button[aria-current],#chats button:hover,#chats button[aria-current]{background:#3a3935}
 .none{padding:4px 10px;color:var(--soft)}
-.client{display:grid;gap:4px;padding:0 4px}
+.account{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px;font-size:.85rem}
+#who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#auth{position:fixed;inset:0;z-index:2;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto}
+#authform{width:min(100%,360px);display:grid;gap:12px}
+#authform h2{font-weight:400;font-size:1.7rem;text-align:center}
+#authform label{display:grid;gap:4px;font-size:.85rem;color:var(--soft)}
+#authform input{color:var(--ink);font-size:1rem;padding:10px}
+#autherror{color:var(--bad);font-size:.85rem;min-height:1.4em;text-align:center}
 
 main{display:flex;flex-direction:column;min-height:0;min-width:0}
 header{display:flex;align-items:center;gap:12px;padding:10px 20px;min-height:58px}
@@ -74,25 +81,33 @@ mark{background:var(--wash);color:var(--ink);box-decoration-break:clone;padding:
 audio{width:100%;max-width:420px}
 
 #composer{width:100%;max-width:760px;margin:0 auto;padding:0 20px 10px}
-#box{background:var(--card);border:1px solid var(--rule);border-radius:20px;padding:12px;box-shadow:0 4px 16px rgb(0 0 0/.35)}
+#box{background:var(--card);border:1px solid var(--rule);border-radius:28px;padding:8px;box-shadow:0 4px 16px rgb(0 0 0/.35)}
 #box:focus-within{border-color:#6b695f}
-#question{width:100%;border:0;resize:none;field-sizing:content;min-height:2.4em;max-height:30vh;padding:4px 6px;outline:0;font-size:1rem}
-.tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:.8rem;color:var(--soft)}
-.tools select{border:0;background:transparent;color:var(--ink);padding:4px;max-width:9.5rem}
-.tools button,.attach{font-size:.85rem;color:var(--ink)}
-.tools .primary{color:#fff}
-.attach{border:1px solid var(--rule);border-radius:8px;padding:6px 10px;cursor:pointer;position:relative}
+.bar{display:flex;align-items:flex-end;gap:6px}
+#question{flex:1;min-width:0;border:0;background:transparent;resize:none;field-sizing:content;min-height:40px;max-height:30vh;padding:8px 4px;outline:0;font-size:1rem}
+.round,.attach{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:999px}
+.round{border-color:transparent}
+.round:not(.primary){background:transparent}
+.attach{cursor:pointer;position:relative}
 .attach input{position:absolute;opacity:0;inset:0;width:100%;cursor:pointer}
 .attach:focus-within{outline:2px solid var(--accent)}
-.space{flex:1}
+#mute[aria-pressed=true]{background:var(--clay);color:#fff}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:6px;font-size:.8rem;color:var(--soft)}
+.tools select{border:0;background:transparent;color:var(--ink);padding:4px;max-width:9.5rem}
+#orb{display:block;width:112px;height:112px;margin:0 auto 18px;border:0;border-radius:50%;
+  background:radial-gradient(circle at 30% 75%,#fbe9e0 0 18%,transparent 55%),radial-gradient(circle at 75% 20%,#f6d3c4 0 14%,transparent 48%),var(--clay);
+  background-size:140% 140%;transform:scale(calc(1 + var(--level,0) * .25));transition:transform .08s linear;animation:drift 6s ease-in-out infinite alternate}
+#orb:hover:not(:disabled){background-color:var(--clay-deep)}
+#orb[data-state=thinking]{animation:drift .9s ease-in-out infinite alternate;opacity:.6}
+#orb[data-state=speaking]{animation:drift 1.4s ease-in-out infinite alternate}
+@keyframes drift{from{background-position:0 0}to{background-position:100% 100%}}
 #attached{display:inline-flex;gap:10px;align-items:center;background:var(--side);border-radius:10px;padding:6px 6px 6px 12px;margin-bottom:8px;max-width:100%;overflow-wrap:anywhere}
 #status{min-height:1.4em;font-size:.85rem;color:var(--soft);text-align:center}
 .working{animation:pulse 1.2s ease-in-out infinite alternate}
 @keyframes pulse{from{opacity:.45}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.working{animation:none}}
+@media (prefers-reduced-motion:reduce){.working,#orb{animation:none!important;transform:none}}
 .fine{text-align:center}
-#mic{display:grid;place-items:center;min-width:40px;min-height:34px}
-.tools #mic.recording{background:var(--clay);border-color:var(--clay);color:#fff;border-radius:999px;
+#mic.recording{background:var(--clay);border-color:var(--clay);color:#fff;
   box-shadow:0 0 calc(4px + var(--level,0) * 18px) calc(var(--level,0) * 9px) rgb(229 142 108/.7);transition:box-shadow .08s linear}
 button.loading{position:relative;color:transparent!important;opacity:1!important;cursor:progress}
 button.loading svg{visibility:hidden}
@@ -110,7 +125,7 @@ button.loading::after{content:"";position:absolute;inset:0;margin:auto;width:16p
   #sendwhy{display:none}
   #thread,#composer{padding-left:12px;padding-right:12px}
   #hello{padding-top:6vh}#hello h2{font-size:1.6rem}
-  button,select,.attach{min-height:40px}
+  button,select{min-height:40px}
 }
 @media print{
   :root{color-scheme:light;--ink:#111;--soft:#555;--wash:#f6e7b8}

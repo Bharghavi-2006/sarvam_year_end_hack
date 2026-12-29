@@ -26,10 +26,12 @@ typography:
 Replaces the earlier maroon "annotated law book". The user asked for a layout like claude.ai.
 
 ## Layout
-- Left sidebar: new document, checked documents, client id. Behind "Menu" below 760px.
+- Login / create account screen first. Left sidebar: new chat, new document, chats, checked documents, account. Behind "Menu" below 760px.
 - Dark only. The printed client report stays light.
 - One centred column (760px): greeting, confirm card, clause cards, questions and answers.
-- Composer pinned at the bottom: attach, languages, scope, speak, send.
+- Composer pinned at the bottom: a pill with attach, question, mic (dictation, answered in text) and voice
+  conversation. Send replaces voice once something is typed or attached. Languages and scope sit below.
+- Voice conversation: orb above the pill, "Type" field, mute and close. Only this mode answers aloud.
 
 ## Rules
 - Clay marks the one main action. Serif is for headings, answers and law quotes; sans for controls.

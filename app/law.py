@@ -28,8 +28,14 @@ DEMO_NOTICE = (
     "which the provisions of section 12 of the said Act shall come into force.")
 
 
+# question filler: OR-ed into BM25 it matches sections on "what" and "do". Words with legal weight (may, shall, not) stay.
+STOP = set("a an and am are as at be been being but by can could did do does for from had has have he her his how i if in "
+           "into is it its me my of on or our she should so than that the their them then there these they this those to "
+           "up us was we were what when where which who whom why will with would you your please tell".split())
+
+
 def tokens(q: str) -> str:
-    t = [w for w in re.split(r"[\s\"'(),.:;?!\-/]+", q) if len(w) > 1]
+    t = [w for w in re.split(r"[\s\"'(),.:;?!\-/]+", q) if len(w) > 1 and w.lower() not in STOP]
     return " OR ".join(f'"{w}"' for w in t) or '""'
 
 

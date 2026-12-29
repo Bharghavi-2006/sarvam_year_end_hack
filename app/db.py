@@ -16,6 +16,10 @@ CREATE TABLE IF NOT EXISTS findings(id INTEGER PRIMARY KEY, doc_id INTEGER, n IN
   verdict TEXT, explanation TEXT, law_title TEXT, law_quote TEXT, valid_from TEXT, decision TEXT, final_verdict TEXT,
   note TEXT, UNIQUE(doc_id, n));
 CREATE TABLE IF NOT EXISTS profiles(user TEXT PRIMARY KEY, state TEXT, size TEXT, sector TEXT);
+CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, salt TEXT, hash TEXT);
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user TEXT, expires REAL);
+CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, user TEXT, chat TEXT, doc_id INTEGER, question TEXT,
+  reply TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
 """
 
 

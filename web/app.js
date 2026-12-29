@@ -7,11 +7,13 @@ const VOICE_LANGS = {auto:"Auto-detect", ...LANGS, "as-IN":"Assamese", "brx-IN":
   "ks-IN":"Kashmiri", "mai-IN":"Maithili", "mni-IN":"Manipuri", "ne-IN":"Nepali", "sa-IN":"Sanskrit", "sat-IN":"Santali",
   "sd-IN":"Sindhi", "ur-IN":"Urdu"};
 
-let data = null, docId = 0, timer = null, pending = null, recorder = null, opening = false;
+let data = null, docId = 0, timer = null, recorder = null, opening = false, live = null;  // live: voice conversation
+let chat = null, view = 0, registering = false;  // view changes whenever another chat or document is shown
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : body instanceof FormData ? {method:"POST", body}
     : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  if (r.status === 401 && path !== "/login") showAuth();
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `Server error ${r.status}`);
   return r.json();
 }
@@ -33,11 +35,13 @@ function notice(text, label, fn) {
   $("action").onclick = fn || null;
 }
 
-// "hello" (nothing open), "confirm" or "audit"
+// "hello" (nothing open) or "audit"
 function stage(name) {
   clearTimeout(timer);
+  endVoice();
+  view++; chat = null;
+  $("answers").replaceChildren();
   $("hello").hidden = name !== "hello";
-  $("confirm").hidden = name !== "confirm";
   $("send").hidden = name !== "audit";
   $("scopewrap").hidden = name !== "audit";
   if (name === "audit") return;
@@ -69,24 +73,82 @@ function openDoc(id) {
   load();
 }
 
+const link = (label, id, key, open) => {
+  const b = el("button", label, {type:"button", [`data-${key}`]:id, title:label});
+  b.onclick = open;
+  const li = el("li"); li.append(b); return li;
+};
+const none = () => el("li", "None yet", {class:"none"});
+
+async function listChats() {
+  const chats = await api("/chats");
+  $("chats").replaceChildren(...(chats.length ? chats.map(c => link(c.title, c.chat, "chat", () => openChat(c))) : [none()]));
+  markChat();
+  return chats;
+}
+
+const markChat = () => { for (const b of $("chats").querySelectorAll("button"))
+  b.dataset.chat === chat ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); };
+
+async function openChat(c) {
+  side(false);
+  if (c.doc_id) openDoc(c.doc_id); else { history.replaceState(null, "", location.pathname); stage("hello"); }
+  chat = c.chat;
+  markChat();
+  const at = view;
+  try {
+    const turns = await api(`/chats/${c.chat}`);
+    if (at !== view) return;
+    for (const t of turns) addAnswer(t.question, t);
+    history.replaceState(null, "", `?chat=${c.chat}`);
+  } catch (e) { $("status").textContent = `Could not open that chat. ${e.message}`; }
+}
+
 async function listDocs() {
-  const docs = await api(`/documents?user=${encodeURIComponent($("user").value)}`);
-  $("docs").replaceChildren(...(docs.length ? docs.map(d => {
-    const b = el("button", d.name, {type:"button", "data-id":d.id, title:`${d.name} (#${d.id})`});
-    b.onclick = () => openDoc(d.id);
-    const li = el("li"); li.append(b); return li;
-  }) : [el("li", "None yet", {class:"none"})]));
+  const docs = await api("/documents");
+  $("docs").replaceChildren(...(docs.length ? docs.map(d => link(d.name, d.id, "id", () => openDoc(d.id))) : [none()]));
   mark();
   return docs;
 }
 
-async function loadDocs() {
+async function boot() {
   stage("hello");
   try {
-    const docs = await listDocs();
-    const wanted = Number(new URLSearchParams(location.search).get("doc"));
-    if (docs.some(d => d.id === wanted)) openDoc(wanted);
-  } catch (e) { $("status").textContent = `Could not list documents. ${e.message}`; }
+    $("who").textContent = (await api("/me")).user;
+    $("auth").hidden = true;
+    const [docs, chats] = await Promise.all([listDocs(), listChats()]);
+    const q = new URLSearchParams(location.search);
+    const doc = docs.find(d => d.id === Number(q.get("doc"))), old = chats.find(c => c.chat === q.get("chat"));
+    if (old) openChat(old); else if (doc) openDoc(doc.id);
+  } catch (e) { if ($("auth").hidden) $("status").textContent = `Could not load your account. ${e.message}`; }
+}
+
+function showAuth() {
+  endVoice();
+  $("auth").hidden = false;
+  $("username").focus();
+}
+
+function switchAuth() {
+  registering = !registering;
+  $("authtitle").textContent = registering ? "Create your NyaAI account" : "Log in to NyaAI";
+  $("authgo").textContent = registering ? "Create account" : "Log in";
+  $("authswitch").textContent = registering ? "I already have an account" : "Create account";
+  $("password").autocomplete = registering ? "new-password" : "current-password";
+  $("password").minLength = registering ? 8 : 0;
+  $("autherror").textContent = "";
+}
+
+async function authenticate(e) {
+  e.preventDefault();
+  $("authgo").disabled = true;
+  try {
+    await api(registering ? "/register" : "/login", {username:$("username").value, password:$("password").value});
+    $("password").value = "";
+    history.replaceState(null, "", location.pathname);
+    await boot();
+  } catch (err) { $("autherror").textContent = err.message; }
+  $("authgo").disabled = false;
 }
 
 // disables the button and reports progress or failure next to it
@@ -108,35 +170,31 @@ function attached() {
   const f = $("file").files[0];
   $("attached").hidden = $("langwrap").hidden = !f;
   $("filename").textContent = f?.name || "";
-  $("go").textContent = f ? "Check document" : "Send";
+  $("go").title = f ? "Check document" : "Send";
+  $("go").setAttribute("aria-label", $("go").title);
+  sync();
+}
+
+// nothing typed or attached: offer voice; otherwise offer send. A voice conversation has its own buttons.
+function sync() {
+  const input = !!($("question").value.trim() || $("file").files[0]), on = !!live;
+  $("go").hidden = on || !input;
+  $("talk").hidden = on || input;
+  $("mic").hidden = on;
+  $("mute").hidden = $("end").hidden = $("orb").hidden = !on;
+  $("question").placeholder = on ? "Type" : "Ask NyaAI";
 }
 
 async function upload() {
   const body = new FormData();
-  body.append("user", $("user").value);
   body.append("lang", $("lang").value);
   body.append("file", $("file").files[0]);
-  await busy($("go"), $("status"), "Reading the document. This can take a few minutes.", async () => {
+  await busy($("go"), $("status"), "Reading and checking the document. This can take a few minutes.", async () => {
     const r = await api("/docs", body);
-    pending = {id: r.doc_id, fields: r.fields};
-    history.replaceState(null, "", location.pathname);
-    stage("confirm");
-    for (const input of $("fields").querySelectorAll("[name]")) input.value = r.fields[input.name] ?? "";
     $("file").value = ""; attached();
-    $("scroll").scrollTop = 0;
-  });
-}
-
-async function confirmFields(e) {
-  e.preventDefault();
-  const fields = {...pending.fields};
-  for (const i of $("fields").querySelectorAll("[name]")) fields[i.name] = i.value === "" ? null
-    : i.name === "supplier_is_trader" ? i.value === "true" : i.type === "number" ? Number(i.value) : i.value;
-  await busy(e.submitter, $("confirmstatus"), "Translating and indexing each clause…", async () => {
-    await api(`/docs/${pending.id}/confirm`, {fields});
     await listDocs();
-    await api(`/docs/${pending.id}/audit`, {});
-    openDoc(pending.id);
+    await api(`/docs/${r.doc_id}/audit`, {});
+    openDoc(r.doc_id);
   });
 }
 
@@ -158,13 +216,15 @@ async function start() {
 }
 
 function render() {
-  const {status, findings, total, error, laws_loaded, payment, doc} = data;
+  const {status, findings, total, error, laws_loaded, payment, doc, kind} = data;
   $("title").textContent = doc.name;
   $("subtitle").textContent = findings.length ? `${findings.length} clauses, ${unreviewed()} unreviewed` : "";
   $("send").disabled = status === "running" || unreviewed() === findings.length;
   $("sendwhy").textContent = !$("send").disabled ? "" : status === "running" ? "Audit still running." : findings.length ? "Review a clause to send." : "Run the audit first.";
   $("payment").hidden = false;
-  $("payment").textContent = `Payment deadline check (computed from the confirmed values): ${payment.verdict}. ${payment.why}`;
+  $("payment").textContent = payment
+    ? `Payment deadline check (computed from values read automatically, not confirmed): ${payment.verdict}. ${payment.why}`
+    : `${kind === "employment" ? "This looks like an employment document. " : ""}It was checked against the BNS and BNSS only. Labour, wage, maternity and workplace harassment laws are not loaded, so a clause marked "Not covered" may still be unlawful.`;
 
   $("progress").hidden = status !== "running";
   if (total) { $("progress").max = total; $("progress").value = findings.length; }
@@ -233,6 +293,7 @@ function clause(f) {
 }
 
 function addAnswer(question, r) {
+  if (r.stale) return;  // the user moved to another chat while waiting
   $("hello").hidden = true;
   const box = el("div", null, {class:"qa"});
   box.append(el("p", question, {class:"q", dir:"auto"}), el("p", r.answer, {lang:r.lang, dir:"auto"}));
@@ -247,21 +308,50 @@ function addAnswer(question, r) {
   box.append(el("p", `${r.checked === false ? "General reply, not checked against law. " : ""}Language: ${VOICE_LANGS[r.lang] || r.lang}`, {class:"meta"}));
   $("answers").append(box);
   toEnd();
-  player?.play().catch(() => {});  // autoplay may be blocked; the controls stay
+  return player;
 }
 
 const scoped = () => docId && $("scope").value === "doc" ? docId : 0;
 
+// the server says which chat the turn was stored in
+async function turn(send) {
+  const at = view, r = await send();
+  if (at === view) { chat = r.chat; history.replaceState(null, "", `?chat=${chat}`); }
+  else r.stale = true;
+  listChats().catch(() => {});
+  return r;
+}
+
+const askText = (question, voice) => turn(() => api("/ask", {question, chat, lang:$("qlang").value, doc_id:scoped(), voice}));
+
+async function askSpoken(chunks, voice) {
+  const body = new FormData();
+  if (chat) body.append("chat", chat);
+  body.append("doc_id", scoped());
+  body.append("lang", $("qlang").value);
+  body.append("voice", voice);
+  body.append("file", await toWav(new Blob(chunks)), "q.wav");
+  return turn(() => api("/ask/voice", body));
+}
+
+// typed questions get text back; only a voice conversation is answered aloud
 async function submit(e) {
   e.preventDefault();
   if ($("go").disabled) return;
-  if ($("file").files[0]) return upload();
+  if ($("file").files[0]) { endVoice(); return upload(); }
   const question = $("question").value.trim();
   if (!question) return;
+  if (live) {
+    if (live.busy) return;
+    $("question").value = "";
+    discard(live);
+    return answer(live, async () => ({...await askText(question, true), heard:question}));
+  }
   await busy($("go"), $("status"), "Looking through the sources…", async () => {
-    addAnswer(question, await api("/ask", {user:$("user").value, question, lang:$("qlang").value, doc_id:scoped(), voice:true}));
+    addAnswer(question, await askText(question, false));
     $("question").value = "";
   });
+  sync();
 }
 
 // the speech service wants WAV; browsers record webm, so re-encode as 16 kHz mono
@@ -279,8 +369,8 @@ async function toWav(blob) {
   return new Blob([view], {type:"audio/wav"});
 }
 
-// the ring around the mic grows with what the microphone hears; returns a function that stops it
-function meter(stream) {
+// the ring around `target` grows with what the microphone hears; returns a function that stops it
+function meter(stream, target, heard) {
   const ctx = new AudioContext(), analyser = ctx.createAnalyser();
   ctx.createMediaStreamSource(stream).connect(analyser);
   const wave = new Float32Array(analyser.fftSize);
@@ -288,10 +378,11 @@ function meter(stream) {
   (function draw() {
     analyser.getFloatTimeDomainData(wave);
     const rms = Math.sqrt(wave.reduce((sum, v) => sum + v * v, 0) / wave.length);
-    $("mic").style.setProperty("--level", Math.min(1, rms * 8).toFixed(2));
+    target.style.setProperty("--level", Math.min(1, rms * 8).toFixed(2));
     frame = requestAnimationFrame(draw);
+    heard?.(rms);
   })();
-  return () => { cancelAnimationFrame(frame); ctx.close(); };
+  return () => { cancelAnimationFrame(frame); ctx.close(); target.style.removeProperty("--level"); };
 }
 
 function recording(on) {
@@ -299,16 +390,22 @@ function recording(on) {
   $("mic").classList.toggle("recording", on);
   $("mic").setAttribute("aria-label", label);
   $("mic").title = label;
+  $("talk").disabled = on;
 }
 
+async function microphone() {
+  if (opening) return null;  // a second click while the browser asks for permission must not start a second recorder
+  opening = true;
+  try { return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}}); }
+  catch { $("status").textContent = "Microphone is not available. Allow access in the browser, or type the question."; return null; }
+  finally { opening = false; }
+}
+
+// dictation: speak the question, read the answer
 async function mic() {
   if (recorder) return recorder.stop();
-  if (opening) return;  // a second click while the browser asks for permission must not start a second recorder
-  opening = true;
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
-  catch { return $("status").textContent = "Microphone is not available. Allow access in the browser, or type the question."; }
-  finally { opening = false; }
+  const stream = await microphone();
+  if (!stream) return;
   const chunks = [], rec = recorder = new MediaRecorder(stream);
   const limit = setTimeout(() => rec.state === "recording" && rec.stop(), 29000);
   rec.ondataavailable = e => chunks.push(e.data);
@@ -320,19 +417,107 @@ async function mic() {
     recorder = null;
     recording(false);
     await busy($("mic"), $("status"), "Listening to your question…", async () => {
-      const body = new FormData();
-      body.append("user", $("user").value);
-      body.append("doc_id", scoped());
-      body.append("lang", $("qlang").value);
-      body.append("file", await toWav(new Blob(chunks)), "q.wav");
-      const r = await api("/ask/voice", body);
+      const r = await askSpoken(chunks, false);
       addAnswer(r.heard, r);
     });
   };
   rec.start();
-  stopMeter = meter(stream);
+  stopMeter = meter(stream, $("mic"));
   recording(true);
   $("status").textContent = "Listening, up to 29 seconds. Click the mic to send.";
+}
+
+// voice conversation: listen, stop at a pause, answer aloud, listen again
+function orb(state, text) {
+  $("orb").dataset.state = state;
+  $("status").textContent = text;
+}
+
+async function startVoice() {
+  if (live || recorder) return;
+  const stream = await microphone();
+  if (!stream) return;
+  live = {stream, silent:0};
+  $("mute").setAttribute("aria-pressed", "false");
+  $("hello").hidden = true;
+  sync();
+  listen(live);
+}
+
+function listen(s) {
+  if (live !== s) return;
+  s.busy = false;
+  const chunks = [], rec = s.rec = new MediaRecorder(s.stream);
+  let spoke = false, quietSince = 0;
+  rec.ondataavailable = e => chunks.push(e.data);
+  const stop = () => rec.state === "recording" && rec.stop();
+  const limit = setTimeout(stop, 29000);
+  // shortcut: fixed loudness threshold; use a real voice detector if noisy rooms matter
+  const stopMeter = meter(s.stream, $("orb"), rms => {
+    if (rms > 0.02) { spoke = true; quietSince = 0; }
+    else if (spoke && performance.now() - (quietSince ||= performance.now()) > 1400) stop();  // 1.4s pause ends the turn
+  });
+  s.skip = () => { spoke = true; stop(); };
+  rec.onstop = () => {
+    clearTimeout(limit);
+    stopMeter();
+    if (live !== s || s.rec !== rec) return;  // thrown away
+    if (!spoke) return listen(s);  // silence is never sent
+    answer(s, () => askSpoken(chunks, true));
+  };
+  rec.start();
+  orb("listening", "Listening. Pause to send.");
+}
+
+function discard(s) {
+  const rec = s.rec;
+  s.rec = null;
+  if (rec?.state === "recording") rec.stop();
+  s.player?.pause();
+  s.done?.();
+}
+
+async function answer(s, get) {
+  s.busy = true;
+  s.skip = null;
+  orb("thinking", "Looking through the sources…");
+  try {
+    const r = await get();
+    if (live !== s) return;
+    s.silent = 0;
+    const player = s.player = addAnswer(r.heard, r);
+    if (player) {
+      orb("speaking", "Speaking. Tap the circle to interrupt.");
+      await new Promise(done => {
+        s.done = done;
+        s.skip = () => { player.pause(); done(); };
+        player.onended = player.onerror = done;
+        player.play().catch(done);
+      });
+    }
+    listen(s);
+  } catch (e) {
+    if (live !== s) return;
+    if (/No speech/.test(e.message) && ++s.silent < 3) return listen(s);
+    endVoice();
+    $("status").textContent = `Voice conversation stopped. ${e.message}`;
+  }
+}
+
+function endVoice() {
+  const s = live;
+  if (!s) return;
+  live = null;
+  discard(s);
+  s.stream.getTracks().forEach(t => t.stop());
+  $("status").textContent = "";
+  sync();
+}
+
+function mute() {
+  const on = $("mute").getAttribute("aria-pressed") !== "true";
+  $("mute").setAttribute("aria-pressed", on);
+  live?.stream.getTracks().forEach(t => t.enabled = !on);
 }
 
 async function send() {
@@ -368,7 +553,10 @@ async function send() {
   $("send").disabled = false;
 }
 
-$("user").onchange = () => { history.replaceState(null, "", location.pathname); loadDocs(); };
+$("authform").onsubmit = authenticate;
+$("authswitch").onclick = switchAuth;
+$("logout").onclick = async () => { await api("/logout", {}); location.href = location.pathname; };  // reload clears everything shown
+$("newchat").onclick = () => { history.replaceState(null, "", location.pathname); side(false); stage("hello"); markChat(); $("question").focus(); };
 $("new").onclick = () => { history.replaceState(null, "", location.pathname); side(false); stage("hello"); $("file").click(); };
 $("menu").onclick = () => side(!document.body.classList.contains("open"));
 $("send").onclick = send;
@@ -376,7 +564,6 @@ for (const id of ["lang", "qlang"]) {
   $(id).replaceChildren(...Object.entries(VOICE_LANGS).map(([k, v]) => el("option", v, {value:k})));
   $(id).value = "auto";
 }
-$("fields").onsubmit = confirmFields;
 $("composer").onsubmit = submit;
 $("question").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("composer").requestSubmit(); } };
 $("file").onchange = attached;
@@ -384,4 +571,9 @@ $("unattach").onclick = () => { $("file").value = ""; attached(); };
 $("box").ondragover = e => e.preventDefault();
 $("box").ondrop = e => { e.preventDefault(); $("file").files = e.dataTransfer.files; attached(); };
 $("mic").onclick = mic;
-loadDocs();
+$("talk").onclick = startVoice;
+$("end").onclick = endVoice;
+$("mute").onclick = mute;
+$("orb").onclick = () => live?.skip?.();
+$("question").oninput = sync;
+boot();
