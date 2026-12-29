@@ -95,12 +95,14 @@ def sync_law() -> int:
     return len(new)
 
 
-def search_law(query: str, as_of: str | None = None, k=5, bns: bool | None = None) -> list[dict]:
+def search_law(query: str, as_of: str | None = None, k=5, bns: bool | None = None,
+               source: str | None = None) -> list[dict]:
     """bns: True = only the penal and criminal-procedure codes, False = everything else, None = all."""
     d = _day(as_of or date.today().isoformat())
     r = collection("law").query(query_embeddings=embed([QUERY_PREFIX + query]), n_results=k,
                                 where={"$and": [{"valid_from": {"$lte": d}}, {"valid_to": {"$gt": d}}]
-                                       + ([] if bns is None else [{"bns": bns}])})
+                                       + ([] if bns is None else [{"bns": bns}])
+                                       + ([] if source is None else [{"source": source}])})
     return [{"id": f"law:{i}", "title": m["title"], "text": t, "distance": x}
             for i, t, m, x in zip(r["ids"][0], r["documents"][0], r["metadatas"][0], r["distances"][0])]
 

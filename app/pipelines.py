@@ -1,7 +1,7 @@
 """Fixed pipelines: ingest, question answering (one capped retry loop), alert monitoring."""
 import hashlib, json, os, re
 from datetime import date
-from . import law, sarvam as sv, vectors
+from . import indiacode, law, sarvam as sv, vectors
 from .ingest_acts import ACTS
 from .db import conn
 from .mask import mask
@@ -247,6 +247,12 @@ def ask(user: str, question: str, lang="en-IN", as_of=None, voice=False, doc_id=
                 break
         if attempt < 2:
             query = sv.chat("Rewrite as a short keyword search query for Indian law text. Output the query only.", q_en)
+    if not chat and not _verified(res, srcs):  # nothing loaded answers it: ask India Code
+        source = indiacode.fetch(q_en)
+        if source:
+            srcs = vectors.search_law(q_en, as_of, k=8, source=source)
+            ctx = "\n".join(f"[{s['id']}] {s['title']}: {s['text']}" for s in srcs)
+            res = sv.chat_json(ANSWER_SYS, f"Question: {q_en}\n\nSources:\n{ctx}") if srcs else res
     ok = _verified(res, srcs)
     ans = chat or res["answer"] if chat or ok else ("I could not find enough verified evidence in the sources. "
                                     "Please consult an advocate or chartered accountant.")

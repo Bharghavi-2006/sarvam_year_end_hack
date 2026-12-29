@@ -12,6 +12,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS law_fts USING fts5(body, law_id UNINDEXED, to
 CREATE TABLE IF NOT EXISTS alerts(id INTEGER PRIMARY KEY, user TEXT, title TEXT, law_quote TEXT, doc_quote TEXT, date TEXT);
 CREATE TABLE IF NOT EXISTS seen(hash TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS audits(doc_id INTEGER PRIMARY KEY, total INTEGER, error TEXT);
+CREATE TABLE IF NOT EXISTS picks(doc_id INTEGER PRIMARY KEY, blocks TEXT);
 CREATE TABLE IF NOT EXISTS findings(id INTEGER PRIMARY KEY, doc_id INTEGER, n INTEGER, original TEXT, english TEXT,
   verdict TEXT, explanation TEXT, law_title TEXT, law_quote TEXT, valid_from TEXT, decision TEXT, final_verdict TEXT,
   note TEXT, UNIQUE(doc_id, n));
